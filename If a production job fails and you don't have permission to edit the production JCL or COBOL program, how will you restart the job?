@@ -1,0 +1,14 @@
+If a production job fails and you don't have permission to edit the production JCL or COBOL program, how will you restart the job?
+---------------------------------------------------------------------------------------------------------------------------------
+
+Interview-ready answer
+"If a production job fails, first I will check the job status, JESMSGLG, JESJCL and JESYSMSG spool outputs to identify the failure reason.
+
+Since we cannot modify the production JCL or COBOL program, I will follow the production restart procedure.
+1. Identify the failed step and reason for failure.
+2. Check whether the issue is temporary or requires intervention.
+3. If it is a dataset issue, coordinate with the concerned team to resolve it.
+4. Verify whether any partial records were processed.
+5. If restart is safe, use the scheduler's restart facility, such as Control-M, or request the authorized operations team to restart from the failed step.
+6. Monitor the job until successful completion.
+I will not modify production code or JCL without proper approval."
