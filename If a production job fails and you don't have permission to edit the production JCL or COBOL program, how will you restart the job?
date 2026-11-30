@@ -12,3 +12,19 @@ Since we cannot modify the production JCL or COBOL program, I will follow the pr
 5. If restart is safe, use the scheduler's restart facility, such as Control-M, or request the authorized operations team to restart from the failed step.
 6. Monitor the job until successful completion.
 I will not modify production code or JCL without proper approval."
+
+
+
+
+
+*******************************************************************************************************************************
+Important Control-M interview question
+Interviewer: If you cannot edit JCL, how will you restart from STEP03?
+Answer:
+"In Control-M, we can use the restart option to select the failed job and specify the restart step, provided the job definition and site configuration support it. If required, I will take approval from the production control team and monitor the rerun."
+One tricky follow-up
+
+
+Interviewer: What if the scheduler does not support restarting from a particular step?
+Answer:
+"I will contact the production control team or application owner. They can follow the approved manual restart procedure. I will not force a complete rerun because previous steps may have already updated files or databases."
