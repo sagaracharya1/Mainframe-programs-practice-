@@ -3,12 +3,15 @@ There are 4 common ways to pass data from JCL to a COBOL program:
 
 1. PARM parameter – Pass data through the EXEC statement.
    //STEP01 EXEC PGM=PROG1,PARM='SAGAR'
+
 2. SYSIN DD * (In-stream data) – Pass input data directly through JCL.
    //SYSIN DD *
    SAGAR
    100
    /*
+
 3. Input file using DD statement – Pass data through a sequential dataset. COBOL reads it using READ.
+
 4. Symbolic parameters – Pass values through JCL symbolic variables, often using PROC overrides.
 Interview answer:
 
