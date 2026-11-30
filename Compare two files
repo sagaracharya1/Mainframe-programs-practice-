@@ -1,0 +1,56 @@
+To compare two files in COBOL, 
+read one record from each file, 
+compare their keys, and display only the records that are missing or different. Both files should be sorted by the same key.
+
+Simple logic:
+* Read the first record from File 1 and File 2.
+* Compare the key fields.
+* If keys are equal, compare the full records.
+* If the records are different, display both.
+* If one key is smaller, that record exists only in that file—display it and read the next record from that file.
+* Continue until both files reach end-of-file.
+
+Short COBOL example
+cobol
+
+PROCEDURE DIVISION.
+
+    PERFORM READ-FILE1
+    PERFORM READ-FILE2
+
+    PERFORM UNTIL EOF1 = 'Y' AND EOF2 = 'Y'
+
+        EVALUATE TRUE
+            WHEN KEY1 < KEY2
+                DISPLAY 'ONLY IN FILE1: ' REC1
+                PERFORM READ-FILE1
+
+            WHEN KEY1 > KEY2
+                DISPLAY 'ONLY IN FILE2: ' REC2
+                PERFORM READ-FILE2
+
+            WHEN OTHER
+                IF REC1 NOT = REC2
+                    DISPLAY 'MISMATCH:'
+                    DISPLAY 'FILE1: ' REC1
+                    DISPLAY 'FILE2: ' REC2
+                END-IF
+                PERFORM READ-FILE1
+                PERFORM READ-FILE2
+        END-EVALUATE
+
+    END-PERFORM.
+Example
+File 1	File 2	Result
+File 1	File 2	Result
+1001 RAJ	1001 RAJ	Match—do not display
+1002 ANU	1002 ANITA	Mismatch—display both
+1003 RAM	—	Only in File 1—display
+—	1004 SITA	Only in File 2—display
+
+
+
+Easy explanation
+“I compare two sorted files using their key field. If keys match, 
+I compare the full record and show it only when there is a difference. 
+If a key is missing in one file, I show that record as missing. I repeat this until both files end.”
