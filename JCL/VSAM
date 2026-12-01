@@ -1,0 +1,77 @@
+created using the IDCAMS DEFINE CLUSTER command. In JCL, its type is specified as INDEXED, because KSDS records are organized and accessed by a key.
+//DEFINE   EXEC PGM=IDCAMS
+//SYSPRINT DD SYSOUT=*
+//SYSIN DD *
+  DEFINE CLUSTER (NAME(MY.EMP.KSDS.FILE) -
+                  INDEXED -
+                  KEYS(5 0) -
+                  RECORDSIZE(80 80) -
+                  CYLINDERS(2 1)) -
+          DATA(NAME(MY.EMP.KSDS.FILE.DATA)) -
+          INDEX(NAME(MY.EMP.KSDS.FILE.INDEX))
+/*
+| Parameter         | Meaning                                         | Example                          |
+| ----------------- | ----------------------------------------------- | -------------------------------- |
+| NAME              | Dataset/cluster name                            | MY.EMP.KSDS.FILE                 |
+| INDEXED           | Defines the cluster as KSDS                     | INDEXED                          |
+| KEYS(5 0)         | Key length is 5 bytes, starting at offset 0     | Employee ID key                  |
+| RECORDSIZE(80 80) | Minimum and maximum record length               | Fixed 80-byte records            |
+| CYLINDERS(2 1)    | Primary and secondary space                     | 2 primary cylinders, 1 secondary |
+| FREESPACE(20 10)  | Free space in control interval and control area | 20% CI, 10% CA                   |
+| SHAREOPTIONS(2 3) | Cross-region and cross-system sharing rules     | 2 3                              |
+
+DATA component: stores the actual records.
+INDEX component: stores the index used to locate records by key.
+
+Example record layout
+01 EMP-REC.
+   05 EMP-ID      PIC 9(05).
+   05 EMP-NAME    PIC X(20).
+   05 EMP-SALARY  PIC 9(07)V99.
+   05 FILLER      PIC X(43).
+
+
+ESDS: 
+ESDS is an Entry-Sequenced Data Set. Records are stored in the order they are added, so define it with NONINDEXED; do not code KEYS.
+//DEFINE   EXEC PGM=IDCAMS
+//SYSPRINT DD SYSOUT=*
+//SYSIN    DD *
+  DEFINE CLUSTER (NAME(MY.TRAN.LOG.ESDS) -
+                  NONINDEXED -
+                  RECORDSIZE(100 100) -
+                  TRACKS(10 5) -
+                  FREESPACE(0 0))
+/*
+//
+
+
+
+RRDS: 
+RRDS is a Relative Record Data Set. Its type is NUMBERED, and records are accessed by relative record number—record 1, 2, 3, and so on
+//DEFINE   EXEC PGM=IDCAMS
+//SYSPRINT DD SYSOUT=*
+//SYSIN    DD *
+  DEFINE CLUSTER (NAME(MY.SEAT.RRDS.FILE) -
+                  NUMBERED -
+                  RECORDSIZE(50 50) -
+                  TRACKS(5 2))
+/*
+//
+
+
+
+LDS:-
+LDS is a Linear Data Set. Its type is LINEAR; it is a byte stream with no record boundaries, so do not specify RECORDSIZE or KEYS.
+//DEFINE   EXEC PGM=IDCAMS
+//SYSPRINT DD SYSOUT=*
+//SYSIN    DD *
+  DEFINE CLUSTER (NAME(MY.SYSTEM.LDS.FILE) -
+                  LINEAR -
+                  TRACKS(20 10) -
+                  CISZ(4096))
+/*
+//
+
+
+
+   
