@@ -1,0 +1,12 @@
+SELECT EMP-FILE ASSIGN TO EMPDD
+    ORGANIZATION IS INDEXED
+    ACCESS MODE IS RANDOM
+    RECORD KEY IS EMP-ID.
+
+
+| VSAM type | COBOL organization                     |
+| --------- | -------------------------------------- |
+| KSDS      | ORGANIZATION IS INDEXED                |
+| ESDS      | ORGANIZATION IS SEQUENTIAL             |
+| RRDS      | ORGANIZATION IS RELATIVE               |
+| LDS       | Usually not processed as COBOL records |
