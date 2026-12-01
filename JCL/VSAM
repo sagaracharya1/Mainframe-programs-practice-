@@ -73,5 +73,10 @@ LDS is a Linear Data Set. Its type is LINEAR; it is a byte stream with no record
 //
 
 
-
+| VSAM type | IDCAMS type | Key allowed? | Example              |
+| --------- | ----------- | ------------ | -------------------- |
+| KSDS      | INDEXED     | Yes          | Employee master file |
+| ESDS      | NONINDEXED  | No           | Transaction log      |
+| RRDS      | NUMBERED    | No; uses RRN | Seat-number file     |
+| LDS       | LINEAR      | No           | Binary/system data   |
    
