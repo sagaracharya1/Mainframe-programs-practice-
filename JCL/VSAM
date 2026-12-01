@@ -10,6 +10,16 @@ created using the IDCAMS DEFINE CLUSTER command. In JCL, its type is specified a
           DATA(NAME(MY.EMP.KSDS.FILE.DATA)) -
           INDEX(NAME(MY.EMP.KSDS.FILE.INDEX))
 /*
+    EX:
+If you want employee 10002, COBOL can directly retrieve that record using EMP-ID as the key.
+COBOL access
+
+MOVE 10002 TO EMP-ID
+READ EMP-FILE
+    INVALID KEY
+        DISPLAY 'EMPLOYEE NOT FOUND'
+END-READ.
+
 | Parameter         | Meaning                                         | Example                          |
 | ----------------- | ----------------------------------------------- | -------------------------------- |
 | NAME              | Dataset/cluster name                            | MY.EMP.KSDS.FILE                 |
@@ -30,9 +40,9 @@ Example record layout
    05 EMP-SALARY  PIC 9(07)V99.
    05 FILLER      PIC X(43).
 
-
+----------------------------------------------------------------------------------------------------------------------
 ESDS: 
-ESDS is an Entry-Sequenced Data Set. Records are stored in the order they are added, so define it with NONINDEXED; do not code KEYS.
+ESDS stores records in the order they were added. New records are always appended at the end; it is mainly used for sequential processing.
 //DEFINE   EXEC PGM=IDCAMS
 //SYSPRINT DD SYSOUT=*
 //SYSIN    DD *
@@ -43,11 +53,14 @@ ESDS is an Entry-Sequenced Data Set. Records are stored in the order they are ad
                   FREESPACE(0 0))
 /*
 //
+READ TRANSACTION-FILE
+    AT END
+        MOVE 'Y' TO WS-EOF
+END-READ.
 
-
-
+----------------------------------------------------------------------------------------------------------------------
 RRDS: 
-RRDS is a Relative Record Data Set. Its type is NUMBERED, and records are accessed by relative record number—record 1, 2, 3, and so on
+RRDS stores records by Relative Record Number (RRN)—record 1, record 2, record 3, and so on. You access a record directly using its record number.
 //DEFINE   EXEC PGM=IDCAMS
 //SYSPRINT DD SYSOUT=*
 //SYSIN    DD *
@@ -57,9 +70,15 @@ RRDS is a Relative Record Data Set. Its type is NUMBERED, and records are access
                   TRACKS(5 2))
 /*
 //
+EX:
+To check seat 2, the program directly reads record number 2.
+MOVE 2 TO WS-REL-REC-NUM
+READ SEAT-FILE
+    INVALID KEY
+        DISPLAY 'RECORD NOT FOUND'
+END-READ.
 
-
-
+--------------------------------------------------------------------------------------------------------------------------
 LDS:-
 LDS is a Linear Data Set. Its type is LINEAR; it is a byte stream with no record boundaries, so do not specify RECORDSIZE or KEYS.
 //DEFINE   EXEC PGM=IDCAMS
@@ -71,7 +90,9 @@ LDS is a Linear Data Set. Its type is LINEAR; it is a byte stream with no record
                   CISZ(4096))
 /*
 //
-
+''LDS is a Linear Data Set. It has no COBOL-style record structure or keys; it is treated as a continuous stream of bytes.''
+EX:
+System configuration data, binary data, or DB2-related data
 
 | VSAM type | IDCAMS type | Key allowed? | Example              |
 | --------- | ----------- | ------------ | -------------------- |
