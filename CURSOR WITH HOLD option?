@@ -1,0 +1,29 @@
+CURSOR WITH HOLD in DB2
+WITH HOLD is used to keep the cursor open even after a COMMIT.
+Normally:
+•	After COMMIT, DB2 closes the cursor automatically. 
+•	But with WITH HOLD, cursor remains open and processing can continue. 
+________________________________________
+Syntax
+DECLARE EMP-CURSOR CURSOR
+WITH HOLD
+FOR
+SELECT EMPNO, EMPNAME
+FROM EMPLOYEE;
+________________________________________
+Without WITH HOLD
+OPEN CURSOR
+FETCH rows
+COMMIT
+Cursor automatically closes
+Next FETCH fails
+Possible error:
+SQLCODE = -501
+(Cursor not open)
+________________________________________
+With WITH HOLD
+OPEN CURSOR
+FETCH rows
+COMMIT
+Cursor still open
+Continue FETCH successfully
