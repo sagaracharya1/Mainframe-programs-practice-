@@ -1,0 +1,88 @@
+In DB2, “internal tables” usually means DB2 catalog tables (SYSIBM tables) and the DB2 directory. They store metadata and internal control information—not normal business data. The catalog is queryable through SQL; the directory is mainly for DB2’s internal use.
+
+What are internal tables?
+| Term          | What it stores                                                                         | Can you query it?                         | Database |
+| ------------- | -------------------------------------------------------------------------------------- | ----------------------------------------- | -------- |
+| DB2 Catalog   | Metadata about tables, columns, indexes, views, plans, packages, authorizations        | Yes, using SQL                            | DSNDB06  |
+| DB2 Directory | Internal DB2 control information, such as database descriptors and internal structures | Generally no, not for application queries | DSNDB01  |
+
+The DB2 catalog is a set of tables in database DSNDB06; the directory is a set of DB2 tables stored in database DSNDB01.
+
+Important catalog tables
+| Catalog table     | What it contains                                     | Interview use                                  |
+| ----------------- | ---------------------------------------------------- | ---------------------------------------------- |
+| SYSIBM.SYSTABLES  | One row for each table, view, or alias               | Find a table, owner, table space, and database |
+| SYSIBM.SYSCOLUMNS | Column details: name, data type, length, nullability | Check table structure                          |
+| SYSIBM.SYSINDEXES | Index details: name, table, uniqueness, clustering   | Find indexes on a table                        |
+| SYSIBM.SYSKEYS    | Index key columns and order                          | Identify columns in an index                   |
+| SYSIBM.SYSRELS    | Referential constraints / foreign keys               | Check parent-child relationships               |
+| SYSIBM.SYSCHECKS  | Check constraints                                    | Review business rules at DB2 level             |
+| SYSIBM.SYSVIEWS   | View definitions                                     | Find views and dependencies                    |
+| SYSIBM.SYSPACKAGE | Package details                                      | Check COBOL-DB2 program packages               |
+| SYSIBM.SYSPLAN    | Plan details                                         | Check DB2 plans                                |
+| SYSIBM.SYSTABAUTH | Table authorization details                          | Check who can access a table                   |
+
+
+Common interview questions
+1. What is the DB2 catalog?
+“The DB2 catalog is a set of system tables in the SYSIBM schema that stores metadata about DB2 objects, such as tables, columns, indexes, views, packages, plans, and authorizations. It is stored in database DSNDB06 and can be queried using SQL.”
+
+2. What is the DB2 directory?
+“The DB2 directory is stored in database DSNDB01. It contains internal control information required by DB2 to operate, such as database descriptors and internal object information. It is not normally queried by application programs.”
+
+3. Difference between catalog and directory?
+Catalog	Directory
+Stores metadata about DB2 objects	Stores internal DB2 control information
+Queryable using SQL	Not intended for normal application queries
+Database: DSNDB06	Database: DSNDB01
+Example: SYSIBM.SYSTABLES	Example: internal descriptors
+The catalog is the user-visible metadata store, while the directory contains internal operational metadata.
+
+4. How do you find a table in DB2?
+sql
+SELECT NAME,
+       CREATOR,
+       DBNAME,
+       TSNAME
+FROM SYSIBM.SYSTABLES
+WHERE NAME = 'EMPLOYEE';
+This returns the table name, creator, database, and table space.
+
+
+5. How do you find columns of a table?
+sql
+SELECT NAME,
+       COLTYPE,
+       LENGTH,
+       NULLS
+FROM SYSIBM.SYSCOLUMNS
+WHERE TBNAME = 'EMPLOYEE'
+ORDER BY COLNO;
+This lists all columns, their data types, lengths, and whether they allow nulls.
+
+6. How do you find indexes on a table?
+sql
+SELECT NAME,
+       TBNAME,
+       UNIQUERULE
+FROM SYSIBM.SYSINDEXES
+WHERE TBNAME = 'EMPLOYEE';
+This shows index names, the related table, and whether each index is unique.
+
+7. How do you find foreign keys?
+sql
+SELECT RELNAME,
+       TBNAME,
+       REFTBNAME
+FROM SYSIBM.SYSRELS
+WHERE TBNAME = 'EMPLOYEE';
+This helps identify referential constraints between parent and child tables.
+
+8. How do you find a DB2 package?
+sql
+SELECT NAME,
+       COLLID,
+       OWNER
+FROM SYSIBM.SYSPACKAGE
+WHERE NAME LIKE 'EMP%';
+This is useful when checking whether a COBOL-DB2 program’s package exists or which collection it belongs to.
