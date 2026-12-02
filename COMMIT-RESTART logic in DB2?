@@ -1,0 +1,159 @@
+Restart failed job from last successful commit point
+instead of processing entire file again.
+________________________________________
+Why COMMIT-RESTART Needed?
+Suppose batch job processes:
+10 lakh records
+If abend occurs after:
+8 lakh records
+Without restart logic:
+•	Entire job reruns from beginning 
+•	Time-consuming 
+•	Duplicate updates possible 
+With COMMIT-RESTART:
+•	Job restarts from last committed checkpoint. 
+________________________________________
+Basic Concept
+1. Process records
+2. COMMIT after fixed interval
+3. Save restart information
+4. On failure, restart from checkpoint
+________________________________________
+Real-Time Flow
+Read record
+Process record
+Update DB2
+
+After every 1000 records:
+   COMMIT
+   Save checkpoint
+If job fails:
+Restart from next record after last commit
+________________________________________
+Typical Restart Information Stored
+Usually save:
+•	Last processed key 
+•	Record count 
+•	Commit count 
+•	Timestamp 
+in:
+•	Restart table 
+•	Checkpoint file 
+________________________________________
+Example Scenario
+Suppose:
+COMMIT every 1000 records
+Job abends at:
+Record 4500
+Last successful COMMIT:
+4000
+Restart job:
+•	Skip first 4000 records 
+•	Start from 4001 
+________________________________________
+COBOL + DB2 Example Logic
+ADD 1 TO WS-COUNT
+
+IF WS-COUNT >= 1000
+
+   EXEC SQL
+      COMMIT
+   END-EXEC
+
+   EXEC SQL
+      UPDATE RESTART_TBL
+      SET LAST_KEY = :WS-KEY
+   END-EXEC
+
+   MOVE 0 TO WS-COUNT
+END-IF.
+________________________________________
+Restart Logic During Rerun
+At program start:
+SELECT LAST_KEY
+INTO :WS-LAST-KEY
+FROM RESTART_TBL;
+Program skips processed records until:
+LAST_KEY
+reached.
+
+
+20. You are updating 10 lakh records in a table. The program/job fails after updating 90,000 records. How would you handle this situation?
+Solution: Write a DB2 COMMIT-RESTART program.
+
+Scenario
+Suppose:
+•	Program updates 10,00,000 records 
+•	COMMIT every 10,000 records 
+•	Job abends after updating 90,000 records 
+Without restart logic:
+Entire 10 lakh records may reprocess again
+This causes:
+•	Duplicate updates 
+•	Longer execution 
+•	Performance issues 
+________________________________________
+Solution — COMMIT-RESTART Logic
+We use:
+Checkpoint / Restart table
+to store:
+•	Last committed key 
+•	Last processed record count 
+________________________________________
+Restart Table Example
+CREATE TABLE JOB_RESTART
+(
+   JOB_NAME      CHAR(10),
+   LAST_EMPNO    CHAR(05),
+   LAST_COUNT    INTEGER
+);
+________________________________________
+Processing Logic
+Step 1 — Read Restart Info at Program Start
+SELECT LAST_EMPNO, LAST_COUNT
+INTO :WS-LAST-EMPNO,
+     :WS-LAST-COUNT
+FROM JOB_RESTART
+WHERE JOB_NAME = 'UPDJOB';
+________________________________________
+Step 2 — Skip Already Processed Records
+If restart happened:
+Skip first 90,000 records
+Start from:
+90,001st record
+________________________________________
+Step 3 — Update Records
+EXEC SQL
+   UPDATE EMPLOYEE
+   SET SALARY = SALARY + 1000
+   WHERE EMPNO = :WS-EMPNO
+END-EXEC.
+________________________________________
+Step 4 — COMMIT Every 10,000 Records
+ADD 1 TO WS-COUNT
+
+IF WS-COUNT >= 10000
+
+   EXEC SQL
+      COMMIT
+   END-EXEC
+
+   EXEC SQL
+      UPDATE JOB_RESTART
+      SET LAST_EMPNO = :WS-EMPNO,
+          LAST_COUNT = :WS-TOTAL
+      WHERE JOB_NAME = 'UPDJOB'
+   END-EXEC
+
+   MOVE 0 TO WS-COUNT
+END-IF.
+________________________________________
+What Happens During Failure?
+Suppose:
+•	COMMIT done successfully at 90,000 
+•	Job fails at 95,000 
+DB2 automatically rolls back:
+Records 90,001 to 95,000
+because they were not committed.
+Already committed:
+1 to 90,000 remain safe
