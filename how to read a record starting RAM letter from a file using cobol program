@@ -1,0 +1,36 @@
+how to read a record starting RAM letter from a file using cobol program.
+
+IDENTIFICATION DIVISION.
+       PROGRAM-ID. READRAM.
+
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IN-FILE ASSIGN TO 'INPUT.DAT'
+               ORGANIZATION IS LINE SEQUENTIAL.
+
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IN-FILE.
+       01  IN-RECORD               PIC X(80).
+
+       WORKING-STORAGE SECTION.
+       01  WS-EOF                  PIC X VALUE 'N'.
+
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           OPEN INPUT IN-FILE
+
+           PERFORM UNTIL WS-EOF = 'Y'
+               READ IN-FILE
+                   AT END
+                       MOVE 'Y' TO WS-EOF
+                   NOT AT END
+                       IF IN-RECORD(1:3) = 'RAM'
+                           DISPLAY 'MATCH FOUND: ' IN-RECORD
+                       END-IF
+               END-READ
+           END-PERFORM
+
+           CLOSE IN-FILE
+           STOP RUN.
