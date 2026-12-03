@@ -1,4 +1,88 @@
 01 ws-num pic 9(3). suppord records having 12345 which record output will be get
 345
 
+=========================================================================
+If you MOVE 12345 TO WS-NUM where WS-NUM is PIC 9(3), the output will be 345. COBOL keeps the rightmost 3 digits and truncates the extra high-order (leftmost) digits
 
+01 WS-NUM PIC 9(3).
+
+MOVE 12345 TO WS-NUM.
+
+DISPLAY WS-NUM.
+
+345
+
+==============================================================
+Why
+PIC 9(3) can hold only 3 numeric digits. When a larger number is moved into it, COBOL truncates from the left, not the right. Thus 12345 becomes 345
+
+| Input value | Target field | Stored/output value     |
+| ----------- | ------------ | ----------------------- |
+| 12345       | PIC 9(3)     | 345 irurueta            |
+| 12345       | PIC 9(4)     | 2345 mainframestechhelp |
+| 12345       | PIC 9(5)     | 12345 scribd            |
+| 12345       | PIC 9(6)     | 012345                  |
+
+01 WS-A PIC 9(3).
+01 WS-B PIC 9(4).
+01 WS-C PIC 9(5).
+01 WS-D PIC 9(6).
+| MOVE statement      | Output |
+| ------------------- | ------ |
+| MOVE 12345 TO WS-A  | 345    |
+| MOVE 12345 TO WS-B  | 2345   |
+| MOVE 12345 TO WS-C  | 12345  |
+| MOVE 12345 TO WS-D  | 012345 |
+| MOVE 987654 TO WS-A | 654    |
+| MOVE 000123 TO WS-A | 123    |
+| MOVE 12 TO WS-A     | 012    |
+| MOVE 1 TO WS-D      | 000001 |
+
+==============================================================================
+Decimal-field examples
+01 WS-AMT PIC 9(3)V99.
+| MOVE statement            | Output |
+| ------------------------- | ------ |
+| MOVE 12345.67 TO WS-AMT   | 345.67 |
+| MOVE 1234.567 TO WS-AMT   | 234.56 |
+| MOVE 12.3 TO WS-AMT       | 012.30 |
+| MOVE 123456.789 TO WS-AMT | 456.78 |
+
+=================================================
+Q: What is the output?
+cobol
+01 WS-NUM PIC 9(3).
+MOVE 12345 TO WS-NUM.
+DISPLAY WS-NUM.
+A: 345 — because PIC 9(3) retains only the last three digits.
+
+==============================================================================
+01 WS-SMALL PIC 9(2) VALUE 45.
+01 WS-NUM   PIC 9(3).
+
+MOVE WS-SMALL TO WS-NUM.
+
+DISPLAY WS-NUM.
+045
+
+===============================================================================
+01 WS-A PIC 9(3).
+01 WS-B PIC 9(5).
+| MOVE statement     | Receiving field | Output           |
+| ------------------ | --------------- | ---------------- |
+| MOVE 12 TO WS-A    | PIC 9(3)        | 012              |
+| MOVE 5 TO WS-A     | PIC 9(3)        | 005              |
+| MOVE 123 TO WS-B   | PIC 9(5)        | 00123            |
+| MOVE 45 TO WS-B    | PIC 9(5)        | 00045            |
+| MOVE 12345 TO WS-A | PIC 9(3)        | 345 — truncation |
+
+
+==================================================================================
+With decimals
+01 WS-AMT PIC 9(3)V99.
+| MOVE statement          | Output                        |
+| ----------------------- | ----------------------------- |
+| MOVE 7.5 TO WS-AMT      | 007.50                        |
+| MOVE 12 TO WS-AMT       | 012.00                        |
+| MOVE 123.4 TO WS-AMT    | 123.40                        |
+| MOVE 12345.67 TO WS-AMT | 345.67 — left-side truncation |
