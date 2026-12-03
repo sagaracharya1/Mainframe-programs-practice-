@@ -7,7 +7,7 @@ PROGRAM-ID. REVERSE.
 
 DATA DIVISION.
 WORKING-STORAGE SECTION.
-01 WS-INPUT PIC X(20) VALUE 'MAINFRAME'
+01 WS-INPUT PIC X(20) VALUE 'MAINFRAME'.
 01 WS-REVERSED PIC X(20).
 
 PROCEDURE DIVISION.
@@ -56,3 +56,10 @@ Explanation for interview
 Important interview concept:
 WS-INPUT(I:1) means read one character from position I.
 WS-OUTPUT(J:1) means move one character to position J.
+
+
+==================================================================
+Method 03:
+PROCEDURE DIVISION.
+           MOVE FUNCTION REVERSE(FUNCTION TRIM(WS-INPUT))
+             TO WS-REVERSED.
