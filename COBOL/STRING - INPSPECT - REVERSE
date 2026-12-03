@@ -32,3 +32,34 @@ If you want exactly SAGARA BANGALORE
 Expected output:
 SAGARA BANGALORE
 ******************************************************************************************
+
+SPLITTING A STRING:
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SPLTSTR1.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-INPUT-STR      PIC X(30) VALUE 'EMP101,RAHUL,BANGALORE'.
+       01 WS-EMP-ID         PIC X(06).
+       01 WS-EMP-NAME       PIC X(10).
+       01 WS-EMP-CITY       PIC X(10).
+
+       PROCEDURE DIVISION.
+           UNSTRING WS-INPUT-STR
+               DELIMITED BY ','
+               INTO WS-EMP-ID
+                    WS-EMP-NAME
+                    WS-EMP-CITY
+           END-UNSTRING.
+
+           DISPLAY 'ID   : ' WS-EMP-ID.
+           DISPLAY 'NAME : ' WS-EMP-NAME.
+           DISPLAY 'CITY : ' WS-EMP-CITY.
+           STOP RUN.
+
+ID   : EMP101
+NAME : RAHUL
+CITY : BANGALORE
+
+
+======================================================================================================
