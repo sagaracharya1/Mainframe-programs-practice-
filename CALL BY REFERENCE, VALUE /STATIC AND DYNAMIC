@@ -31,3 +31,59 @@ Resolved at build time	Resolved at execution time
 Called program linked with caller	Called program loaded separately
 Generally uses more linked executable space	Called module can be shared/reused
 Literal CALL with NODYNAM	Identifier CALL or DYNAM option
+================================================================================================
+
+
+1. Static CALL
+Simple interview answer:
+"In a static call, the called program is linked with the main program during compilation/link-editing. The program is available as part of the load module. So, we don't need to load it separately at runtime."
+
+Syntax:
+       CALL 'PROG1' USING WS-DATA.
+
+Here:
+- PROG1 is the called program.
+- WS-DATA is the data passed to the called program.
+- Program name is specified as a literal.
+2. Dynamic CALL
+Simple interview answer:
+"In a dynamic call, the called program is loaded separately at runtime. The program name can be stored in a variable, so we can decide which program to execute dynamically."
+
+Syntax:
+       WORKING-STORAGE SECTION.
+       01 WS-PGM-NAME PIC X(8)
+          VALUE 'PROG1'.
+
+       PROCEDURE DIVISION.
+           CALL WS-PGM-NAME USING WS-DATA.
+
+
+Here:
+- WS-PGM-NAME contains the called program name.
+- At runtime, COBOL uses that name to identify and execute the program.
+3. Difference between Static and Dynamic CALL
+Static CALL	Dynamic CALL
+Linked during link-edit	Loaded at runtime
+Called program is part of the linked load module	Called program is loaded separately
+Uses program name as a literal	Commonly uses a variable
+Changes may require relinking	Called program can be replaced independently, subject to runtime and compatibility requirements
+
+4. Important interview questions
+Q1. What is CALL in COBOL?
+CALL is used to invoke another COBOL program and transfer control to it.
+
+Q2. Can we pass parameters in CALL?
+Yes, using USING clause.
+CALL 'PROG1' USING WS-A WS-B.
+
+
+Q3. What is the difference between CALL BY REFERENCE and CALL BY CONTENT?
+- BY REFERENCE: Passes the address of the data. Changes made by the called program can reflect in the calling program.
+- BY CONTENT: Passes a copy of the data. Changes made by the called program do not change the original data.
+
+Q4. Can we call one COBOL program from another COBOL program?
+Yes. We can call another program using CALL statement.
+
+Q5. How do you identify static and dynamic calls?
+- CALL 'PROG1' – literal call, generally static when statically linked.
+- CALL WS-PGM-NAME – identifier call, generally dynamic.
