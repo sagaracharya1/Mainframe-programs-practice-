@@ -87,3 +87,44 @@ Yes. We can call another program using CALL statement.
 Q5. How do you identify static and dynamic calls?
 - CALL 'PROG1' – literal call, generally static when statically linked.
 - CALL WS-PGM-NAME – identifier call, generally dynamic.
+
+
+
+
+=======================================
+cobol
+
+
+CALL "SUBPROG" USING WS-RECORD.
+Example
+
+cobol
+PROCEDURE DIVISION.
+
+    MOVE 1000 TO WS-EMP-ID
+    CALL "SUBPROG" USING WS-EMP-ID
+
+    DISPLAY 'MAIN PROGRAM COMPLETED'
+    STOP RUN.
+
+==============================
+77 WS-PROG-NAME PIC X(8).
+
+MOVE 'SUBPROG' TO WS-PROG-NAME
+CALL WS-PROG-NAME USING WS-RECORD.
+Example
+
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 WS-PROG-NAME PIC X(8).
+01 WS-EMP-ID    PIC 9(4).
+
+PROCEDURE DIVISION.
+
+    MOVE 1000 TO WS-EMP-ID
+    MOVE 'SUBPROG' TO WS-PROG-NAME
+
+    CALL WS-PROG-NAME USING WS-EMP-ID
+
+    DISPLAY 'MAIN PROGRAM COMPLETED'
+    STOP RUN.
