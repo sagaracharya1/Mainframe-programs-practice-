@@ -1,0 +1,50 @@
+In COBOL, when inserting a record into a VSAM KSDS file, if the primary key already exists, the WRITE operation fails with file status 22.
+
+We handle this using FILE STATUS and INVALID KEY conditions. Based on the requirement, we can reject the duplicate record or log an error message."
+
+01 WS-FILE-STATUS PIC XX.
+
+SELECT CUSTOMER-FILE ASSIGN TO CUSTFILE
+    ORGANIZATION IS INDEXED
+    ACCESS MODE IS RANDOM
+    RECORD KEY IS CUST-ID
+    FILE STATUS IS WS-FILE-STATUS.
+
+PROCEDURE DIVISION.
+
+    OPEN I-O CUSTOMER-FILE
+
+    MOVE 'C1001'        TO CUST-ID
+    MOVE 'RAVI KUMAR'   TO CUST-NAME
+
+    WRITE CUSTOMER-RECORD
+        INVALID KEY
+            IF WS-FILE-STATUS = '22'
+                DISPLAY 'DUPLICATE CUSTOMER ID: ' CUST-ID
+            ELSE
+                DISPLAY 'WRITE ERROR STATUS: ' WS-FILE-STATUS
+            END-IF
+        NOT INVALID KEY
+            DISPLAY 'CUSTOMER ADDED SUCCESSFULLY'
+    END-WRITE
+
+    CLOSE CUSTOMER-FILE
+    STOP RUN.
+*********** ********************* *************** ***************** ***************
+| File status  | Meaning                                     |
+| ------------ | ------------------------------------------- |
+| 00           | Operation successful                        |
+| 22           | Duplicate key on WRITE or REWRITE ibm+1     |
+| 23           | Record not found, usually on READ or DELETE |
+| Other status | Another file or I/O error                   |
+
+=================================================================================
+Follow-up questions
+Q: What is file status 22?
+"File status 22 indicates a duplicate key while inserting a record into a VSAM KSDS file."
+
+Q: Can we update an existing record instead of rejecting the duplicate?
+"Yes. If the business requirement is to update an existing record, we can READ the record using its key and then use REWRITE to update it."
+
+Q: How do you prevent duplicate records?
+"We can check whether the key already exists before inserting, or directly handle duplicate key using WRITE and INVALID KEY."
