@@ -1,0 +1,101 @@
+Suppose you want to update employee E0005 and reduce salary by 5000.
+
+IDENTIFICATION DIVISION.
+PROGRAM-ID. UPD-EMP.
+
+ENVIRONMENT DIVISION.
+INPUT-OUTPUT SECTION.
+FILE-CONTROL.
+    SELECT EMP-FILE ASSIGN TO EMPFILE
+        ORGANIZATION IS SEQUENTIAL
+        ACCESS MODE IS SEQUENTIAL
+        FILE STATUS IS WS-FILE-STATUS.
+
+DATA DIVISION.
+FILE SECTION.
+
+FD  EMP-FILE.
+01  EMP-RECORD.
+    05  EMP-ID        PIC X(5).
+    05  EMP-NAME      PIC X(20).
+    05  EMP-SALARY    PIC 9(7).
+
+WORKING-STORAGE SECTION.
+01  WS-FILE-STATUS    PIC XX.
+01  WS-EOF            PIC X VALUE 'N'.
+
+PROCEDURE DIVISION.
+
+    OPEN I-O EMP-FILE
+
+    PERFORM UNTIL WS-EOF = 'Y'
+        READ EMP-FILE
+            AT END MOVE 'Y' TO WS-EOF
+            NOT AT END
+                IF EMP-ID = 'E0005'
+                    COMPUTE EMP-SALARY = EMP-SALARY - 5000
+                    REWRITE EMP-RECORD
+                END-IF
+        END-READ
+    END-PERFORM
+
+    CLOSE EMP-FILE
+    STOP RUN.
+
+Before update
+EMP-ID	EMP-NAME	EMP-SALARY
+E0001	RAVI	030000
+E0005	PRIYA	040000
+
+After update
+EMP-ID	EMP-NAME	EMP-SALARY
+E0001	RAVI	030000
+E0005	PRIYA	035000
+
+===========================================================
+2. Explain the logic to the interviewer
+1. OPEN I-O
+   
+    Open the VSAM file for reading and updating.
+2. MOVE KEY
+   
+   Move the employee ID into the key field.
+3. READ
+   
+   Read the existing record using the employee ID.
+4. MOVE
+   
+   Change the employee name or required field.
+5. REWRITE
+   
+   Update the existing record in VSAM.
+6. CLOSE
+   
+   Close the file.
+
+3. Important interview follow-up questions
+Q1. Why do we use OPEN I-O?
+"Because we need to read and update existing records."
+
+Q2. Can we use WRITE instead of REWRITE?
+"No. WRITE is used to insert a new record. REWRITE is used to update an existing record."
+
+Q3. What happens if the record is not found?
+"READ returns file status 23, and INVALID KEY handles the error."
+
+Q4. Can we change the primary key using REWRITE?
+"No. We cannot change the primary key of an existing KSDS record using REWRITE."
+
+Q5. What happens if REWRITE fails?
+"We check the file status and handle the error accordingly."
+
+================
+Quick revision  :-
+================
+Operation	            COBOL statement
+Insert new record	        WRITE
+Read existing record	    READ
+Update existing record	  REWRITE
+Delete existing record	  DELETE
+Open for update	OPEN       I-O
+
