@@ -1,0 +1,70 @@
+if you have 10 steps and you want to execute only STEP03 and STEP05, you can use the COND parameter or IF/THEN/ELSE logic.
+------------------------------------------------------------------------------------------------------------------------
+Method 1: Using COND parameter
+You can code COND=ONLY or COND=EVEN for conditional execution, but these do not directly select specific steps.
+Method 2: Using IF/THEN/ENDIF (Recommended)
+You can use the IF/THEN construct with a condition that always evaluates as true for the required steps.
+
+However, the simplest practical approach is to use RESTART in the JOB statement.
+//MYJOB    JOB (ACCT),'TEST JOB'
+//STEP01   EXEC PGM=PROG1
+//STEP02   EXEC PGM=PROG2
+//STEP03   EXEC PGM=PROG3
+//STEP04   EXEC PGM=PROG4
+//STEP05   EXEC PGM=PROG5
+//STEP06   EXEC PGM=PROG6
+//STEP07   EXEC PGM=PROG7
+//STEP08   EXEC PGM=PROG8
+//STEP09   EXEC PGM=PROG9
+//STEP10   EXEC PGM=PROG10
+
+
+Important interview point:
+- RESTART=STEP03 restarts execution from STEP03 and continues with subsequent steps.
+- It will not automatically skip STEP04 and execute STEP05 only.
+How to execute only STEP03 and STEP05?
+Use COND to bypass the unwanted steps:
+//MYJOB   JOB (ACCT),'TEST'
+//STEP01  EXEC PGM=PROG1
+//STEP02  EXEC PGM=PROG2
+//STEP03  EXEC PGM=PROG3
+//STEP04  EXEC PGM=PROG4,COND=(0,EQ)
+//STEP05  EXEC PGM=PROG5
+//STEP06  EXEC PGM=PROG6,COND=(0,EQ)
+//STEP07  EXEC PGM=PROG7,COND=(0,EQ)
+//STEP08  EXEC PGM=PROG8,COND=(0,EQ)
+//STEP09  EXEC PGM=PROG9,COND=(0,EQ)
+//STEP10  EXEC PGM=PROG10,COND=(0,EQ)
+
+
+Here, COND=(0,EQ) causes the step to be bypassed because zero equals zero.
+
+Interview answer:
+
+"If I want to execute only selected steps in a JCL job, I can use the COND parameter to bypass unwanted steps. RESTART is used to restart a job from a particular step, but it cannot independently select multiple non-consecutive steps."
+
+
+
+======================================================================================================================================================
+If you want to execute only STEP08 out of 10 steps, use COND=(0,EQ) for all other steps.
+JCL code
+//MYJOB   JOB (ACCT),'TEST'
+//STEP01  EXEC PGM=PROG1,COND=(0,EQ)
+//STEP02  EXEC PGM=PROG2,COND=(0,EQ)
+//STEP03  EXEC PGM=PROG3,COND=(0,EQ)
+//STEP04  EXEC PGM=PROG4,COND=(0,EQ)
+//STEP05  EXEC PGM=PROG5,COND=(0,EQ)
+//STEP06  EXEC PGM=PROG6,COND=(0,EQ)
+//STEP07  EXEC PGM=PROG7,COND=(0,EQ)
+//STEP08  EXEC PGM=PROG8
+//STEP09  EXEC PGM=PROG9,COND=(0,EQ)
+//STEP10  EXEC PGM=PROG10,COND=(0,EQ)
+
+
+Simple interview explanation
+"COND=(0,EQ) always evaluates to true because zero equals zero. Therefore, those steps are bypassed. STEP08 has no COND parameter, so it executes."
+
+Remember:
+- COND=(0,EQ) → Skip the step.
+- No COND → Execute normally (subject to other job conditions).
+- RESTART=STEP08 → Restart from STEP08 and continue with subsequent steps; it does not execute STEP08 alone.
