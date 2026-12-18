@@ -1,0 +1,182 @@
+COBOL
+COMP vs COMP-3. COMP is binary. A PIC S9(4) takes 2 bytes, S9(9) takes 4 bytes, and S9(18) takes 8 bytes. COMP-3 is packed decimal with two digits per byte and the sign in the last nibble. Its size is (digits+1)/2, rounded up. Mention that PIC S9(5) COMP-3 takes 3 bytes.
+
+Why do the data types matter in migration? Packed and binary fields are unreadable after an ASCII/EBCDIC conversion. You need the copybook layout to unpack them correctly.
+
+Copybooks. These are reusable record layouts brought in with COPY. They keep layouts consistent across programs. REPLACING lets you change prefixes.
+
+CALL static vs dynamic. A static call is link-edited into the load module. A dynamic call loads the subprogram at run time, so you can change it without relinking. Be ready to explain BY REFERENCE, BY CONTENT and BY VALUE, and the LINKAGE SECTION.
+
+File handling. Know the file organisations (sequential, indexed/VSAM KSDS, relative) and the access modes. Know the FILE STATUS codes: 00 OK, 10 end of file, 23 record not found, 35 file not found, 39 attribute mismatch, 46 read after EOF. Also know OPEN modes and how you handle errors.
+
+PERFORM variants. Know PERFORM UNTIL, PERFORM VARYING, PERFORM THRU and inline PERFORM. Know the difference between TEST BEFORE and TEST AFTER.
+
+Other common questions.
+
+REDEFINES vs RENAMES (level 66).
+
+OCCURS and OCCURS DEPENDING ON.
+
+SEARCH vs SEARCH ALL (SEARCH ALL needs a sorted table and does a binary search).
+
+EVALUATE.
+
+STRING, UNSTRING and INSPECT.
+
+SYNC.
+
+Level 88 condition names.
+
+The S0C7 (bad numeric data), S0C4 (storage violation) and S0CB (divide by zero) abends, and how you debug them (dump, offsets in the compile listing, Abend-AID, Xpediter).
+
+Scenario: "You get a 5,000-line undocumented program. What do you do?" A good answer covers these steps:
+
+Start with the JCL, the input and output files and the copybooks.
+
+Trace the main paragraph flow.
+
+Build a paragraph call map.
+
+List the business rules (IF/EVALUATE conditions) and the data transformations.
+
+Mark the files and tables that are read or updated.
+
+Confirm your findings with test data or SMEs.
+
+Write the logic up in plain business language.
+
+JCL and PROC
+JCL is where the sources I found concentrate their questions, and the rest of this section follows them.
+
+COND. It sets the condition under which a step is bypassed. COND=(4,LT) means the step is skipped if 4 is less than a previous return code. COND=ONLY runs the step only if a previous step abended. COND=EVEN runs it whether or not a previous step abended. The modern alternative is IF/THEN/ELSE/ENDIF.
+
+Restart. Use RESTART=stepname on the JOB statement. For a step inside a PROC, use RESTART=procstep.stepname. Mention checkpoint/restart and that GDG and temporary datasets must be handled before restarting, with cleanup of datasets created in the failed run.
+tutorialspoint
++2
+
+GDG. This is a group of related datasets with automatic versioning. Create the base with IDCAMS DEFINE GENERATIONDATAGROUP (set LIMIT, SCRATCH or NOSCRATCH, EMPTY or NOEMPTY). Use (0) for the current generation, (+1) for a new one and (-1) for the previous one. Relative numbers are resolved once, at job start, so (+1) in two steps refers to the same new generation.
+punittechhub
++1
+
+Symbolic parameters and overrides. Define defaults on the PROC statement. Override them on EXEC with PARM or symbols. Override DD statements with stepname.ddname. Know the order rule: overrides must follow the order of the steps in the PROC.
+
+Utilities.
+
+IEBGENER copies sequential datasets, with SYSUT1 as input and SYSUT2 as output.
+tutorialspoint
+
+SORT handles sort, merge, INCLUDE/OMIT, OUTREC and SUM FIELDS=NONE for deduplication. Know the syntax SORT FIELDS=(1,10,CH,A).
+punittechhub
+
+ICETOOL does counts and splits. SKIPREC=n skips the first n records.
+tutorialspoint
+
+IDCAMS covers DEFINE, DELETE, REPRO, LISTCAT and PRINT, and defines VSAM files and GDG bases. IDCAMS PRINT with COUNT(1) returns RC 4 if the file is empty.
+punittechhub
++2
+
+Other likely questions.
+
+DISP=(NEW,CATLG,DELETE), the meaning of each parameter, and MOD vs OLD vs SHR.
+
+A SPACE abend (B37, D37, E37).
+
+A 806 abend (module not found).
+
+A JCL error vs an abend.
+
+Concatenation.
+
+Instream data with DD * and DLM.
+
+The SYSOUT, SYSPRINT, SYSIN and STEPLIB/JOBLIB DDs.
+
+The COBOL-DB2 batch execution step using IKJEFT01 with the DSN RUN command.
+naukri
+
+DB2
+Embedded SQL basics. You need the SQLCA and INCLUDE SQLCA. Host variables take a colon prefix. Null indicators are used for nullable columns. Know how SQLCODE is read: 0 means success, +100 means no row found or end of cursor, and a negative value means error.
+
+Cursors. Follow the sequence DECLARE, OPEN, FETCH in a loop until SQLCODE=100, then CLOSE. Use a cursor when a SELECT can return multiple rows. WITH HOLD keeps the cursor open across commits. FOR UPDATE OF with WHERE CURRENT OF lets you update the fetched row.
+scribd
+
+SQLCODE values to know.
+
+-811: a singleton SELECT returned more than one row.
+scribd
++1
+
+-904: the resource is unavailable.
+careerride
+
+-803: duplicate key.
+
+-805: DBRM or package not found.
+
+-818: timestamp mismatch between the load module and DBRM, which means a rebind or recompile is needed.
+
+-911 and -913: deadlock or timeout.
+
+-501: the cursor is not open.
+
+DCLGEN. It generates the COBOL host-variable structure and the DECLARE TABLE statement from the DB2 catalog. You INCLUDE it in the program.
+
+Compile and bind flow.
+
+Run the DB2 precompiler. It produces modified source and a DBRM.
+
+COBOL compile.
+
+Link-edit.
+
+BIND the DBRM into a package and plan.
+
+Know BIND PACKAGE vs BIND PLAN, and why a program change needs a rebind.
+
+Know the isolation levels (UR, CS, RS, RR) and what an explicit COMMIT does.
+
+Moving data. UNLOAD and LOAD use the DB2 utilities. UNLOAD writes table data to a dataset and LOAD brings it into a table, with options such as RESUME YES/NO, REPLACE and a DISCARD dataset. DSNTIAUL and the DSNUTILB utility are the usual tools. For modernisation, tell them you would check the data types (packed and DECIMAL fields, DATE and TIMESTAMP, NULLs, EBCDIC to ASCII or UTF-8 conversion) and reconcile row counts and checksums after the migration.
+
+Other questions.
+
+Joins.
+
+The difference between a view and a table.
+
+Index usage, and EXPLAIN to check the access path.
+
+RUNSTATS.
+
+Locking and isolation.
+
+The difference between a plan and a package.
+
+TSO/ISPF and SDSF
+Common ISPF tasks are editing members, using the line commands, FIND/CHANGE, SUBMIT, and browsing a dataset with option 3.4.
+
+In SDSF, know ST (status), DA (active), H (held output), O (output), and the prefix and owner filters. Know how to view the job log, JESMSGLG, JESJCL and the SYSOUT DDs. Know how to cancel or purge a job.
+
+Know how to read a return code or abend code from the job log. Also know how to find which step failed and read the failing line from the listing.
+
+Modernisation and soft skills
+Expect questions like these:
+
+How would you document a program's logic for business users or architects?
+
+What would you do when production abends in the middle of a modernisation project?
+
+How do you test that the migrated program behaves like the original? A strong answer is parallel runs with the same input and a field-by-field comparison of the output.
+
+Have you worked on a program that you found hard to understand? Describe the steps you took.
+
+A good STAR answer for the production abend question is:
+
+Read the abend code and the failing step.
+
+Find the failing record or the data issue.
+
+Apply a fix or a restart.
+
+Tell the stakeholders.
+
+Do a root-cause analysis so it doesn't happen again.
