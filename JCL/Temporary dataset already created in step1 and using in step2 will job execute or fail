@@ -1,0 +1,23 @@
+es, the job will execute successfully, provided the temporary dataset is correctly passed from STEP01 to STEP02 and STEP01 executes successfully.
+Example JCL
+//MYJOB   JOB (ACCT),'TEST'
+//STEP01  EXEC PGM=PROG1
+//OUTFILE DD DSN=&&TEMP,DISP=(NEW,PASS),
+//           SPACE=(CYL,(1,1)),
+//           DCB=(RECFM=FB,LRECL=80,BLKSIZE=800)
+
+//STEP02  EXEC PGM=PROG2
+//INFILE  DD DSN=&&TEMP,DISP=(OLD,DELETE)
+
+
+What happens?
+1. STEP01 creates a temporary dataset named &&TEMP.
+2. DISP=(NEW,PASS) passes the dataset to the next step.
+3. STEP02 accesses the same dataset using DISP=(OLD,DELETE).
+4. After STEP02 completes, the temporary dataset is deleted.
+Interview question: What if STEP01 is bypassed?
+Answer: STEP02 will fail because the temporary dataset was not created.
+Simple interview answer
+"If STEP01 creates a temporary dataset and STEP02 uses it, the job executes successfully when STEP01 runs successfully and passes the dataset using DISP=PASS."
+
+Important: Temporary datasets are normally available only within the same job.
