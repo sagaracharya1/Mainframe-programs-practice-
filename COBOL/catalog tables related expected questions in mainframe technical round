@@ -1,0 +1,11 @@
+Catalog table	Purpose
+SYSIBM.SYSTABLES	   Table and view information
+SYSIBM.SYSCOLUMNS	      Column details
+SYSIBM.SYSINDEXES	       Index information
+SYSIBM.SYSKEYS	         Index key columns
+SYSIBM.SYSTABCONST	     Table constraints
+SYSIBM.SYSFOREIGNKEYS	   Foreign key relationships
+SYSIBM.SYSSCHEMAAUTH	   Schema authorization information
+SYSIBM.SYSROUTINES	     Stored procedure and function information
+SYSIBM.SYSPACKAGE	       Package information
+SYSIBM.SYSPLAN	         Plan information
