@@ -9,3 +9,154 @@ SYSIBM.SYSSCHEMAAUTH	   Schema authorization information
 SYSIBM.SYSROUTINES	     Stored procedure and function information
 SYSIBM.SYSPACKAGE	       Package information
 SYSIBM.SYSPLAN	         Plan information
+=======================================================================
+Q1. How do you find all tables in a particular schema?
+SELECT NAME, CREATOR, TYPE
+FROM SYSIBM.SYSTABLES
+WHERE CREATOR = 'SAGAR';
+
+
+Answer: I use SYSIBM.SYSTABLES and filter using the CREATOR column to identify tables belonging to a particular schema.
+Q2. How do you find the recently altered tables?
+SELECT NAME, CREATOR, ALTEREDTS
+FROM SYSIBM.SYSTABLES
+WHERE CREATOR = 'SAGAR'
+ORDER BY ALTEREDTS DESC;
+
+
+Answer: I use the ALTEREDTS column to identify when the table definition was last altered.
+
+Remember: This does not identify normal INSERT, UPDATE or DELETE operations.
+Q3. How do you find all columns in a table?
+SELECT NAME, COLTYPE, LENGTH, NULLS
+FROM SYSIBM.SYSCOLUMNS
+WHERE TBNAME = 'EMPLOYEE'
+AND TBCREATOR = 'SAGAR';
+
+
+Answer: I use SYSIBM.SYSCOLUMNS to retrieve column names, data types, lengths and nullability.
+Q4. How do you identify the primary key of a table?
+You can use SYSIBM.SYSKEYCOLUSE with the appropriate table and constraint information, or examine the unique index metadata.
+
+A common catalog query is:
+SELECT K.COLNAME, K.COLSEQ
+FROM SYSIBM.SYSKEYCOLUSE K
+WHERE K.TBCREATOR = 'SAGAR'
+AND K.TBNAME = 'EMPLOYEE'
+ORDER BY K.COLSEQ;
+The exact catalog relationship should be checked against the Db2 version and constraint metadata.
+
+Q5. How do you find indexes created on a table?
+SELECT NAME, CREATOR, UNIQUERULE
+FROM SYSIBM.SYSINDEXES
+WHERE TBCREATOR = 'SAGAR'
+AND TBNAME = 'EMPLOYEE';
+Answer: I use SYSIBM.SYSINDEXES to identify indexes associated with a particular table.
+
+Q6. How do you find which tables have a particular column?
+SELECT TBNAME, TBCREATOR, NAME
+FROM SYSIBM.SYSCOLUMNS
+WHERE NAME = 'EMP_ID';
+Answer: I query SYSIBM.SYSCOLUMNS and filter by column name.
+
+Q7. How do you identify primary key columns?
+SELECT C.CONSTNAME,
+       K.COLNAME,
+       K.COLSEQ
+FROM SYSIBM.SYSTABCONST C,
+     SYSIBM.SYSKEYCOLUSE K
+WHERE C.TBCREATOR = K.TBCREATOR
+  AND C.TBNAME = K.TBNAME
+  AND C.CONSTNAME = K.CONSTNAME
+  AND C.TBCREATOR = 'SAGAR'
+  AND C.TBNAME = 'EMPLOYEE'
+  AND C.TYPE = 'P'
+ORDER BY K.COLSEQ;
+Answer: I join SYSTABCONST and SYSKEYCOLUSE to identify the primary key constraint and its columns.
+
+Q8. How do you identify unique indexes?
+SELECT NAME, TBNAME, UNIQUERULE
+FROM SYSIBM.SYSINDEXES
+WHERE TBCREATOR = 'SAGAR'
+AND TBNAME = 'EMPLOYEE'
+AND UNIQUERULE IN ('U','P','C');
+Answer: I check the UNIQUERULE column to identify unique indexes and indexes associated with primary or unique constraints.
+
+Q9. How do you find tables that contain a particular column with a specific data type?
+SELECT TBNAME, NAME, COLTYPE, LENGTH
+FROM SYSIBM.SYSCOLUMNS
+WHERE TBCREATOR = 'SAGAR'
+AND COLTYPE = 'VARCHAR';
+Answer: I use SYSCOLUMNS to identify tables containing VARCHAR columns.
+
+Q10. How do you find the table space of a particular table?
+SELECT NAME, CREATOR, DBNAME, TSNAME
+FROM SYSIBM.SYSTABLES
+WHERE CREATOR = 'SAGAR'
+AND NAME = 'EMPLOYEE';
+Answer: I use SYSTABLES to find the database name and table space name associated with the table.
+
+
+Q11. How do you find which tables have foreign keys?
+SELECT CONSTNAME, TBNAME, TBCREATOR
+FROM SYSIBM.SYSTABCONST
+WHERE TYPE = 'F'
+AND TBCREATOR = 'SAGAR';
+Answer: I check SYSTABCONST with TYPE = 'F' to identify foreign key constraints.
+
+Q12. How do you find table privileges?
+SELECT GRANTOR, GRANTEE, NAME, SELECTAUTH,
+       INSERTAUTH, UPDATEAUTH, DELETEAUTH
+FROM SYSIBM.SYSTABAUTH
+WHERE TCREATOR = 'SAGAR';
+Answer: I use SYSTABAUTH to check which users or authorization IDs have privileges on tables.
+--------------------------------------------------------------------------------------------------------
+Interview question	What you should use
+Find all tables in a schema	- SYSTABLES
+Find recently altered table definitions	- SYSTABLES
+Find a particular column across tables	- SYSCOLUMNS
+Find column data types	- SYSCOLUMNS
+Find primary key columns	- SYSTABCONST + SYSKEYCOLUSE
+Find indexes on a table	- SYSINDEXES
+Find index key columns	- SYSKEYS
+Find foreign key constraints	- SYSTABCONST + SYSFOREIGNKEYS
+Find table space details	- SYSTABLES / SYSTABLESPACE
+Find package information	- SYSPACKAGE
+Find users with table privileges	- SYSTABAUTH
+package information	- SYSPACKAGE
+Find users with table privileges	- SYSTABAUTH
+
+----------------------------------------------------------------------------------------------------------------------------------------------
+4. Tricky questions interviewers may ask
+Q13. Does DB2 catalog maintain actual record updates?
+Answer:
+"No. DB2 catalog maintains metadata about database objects. It does not track every INSERT, UPDATE or DELETE performed on application tables."
+
+Q14. If someone adds a new column to an existing table, how do you identify it?
+Answer:
+"I query SYSIBM.SYSCOLUMNS and check the column details. I can compare the current structure with the previous table definition to identify the newly added column."
+
+Q15. Can one table have multiple indexes?
+Answer:
+"Yes. A DB2 table can have multiple indexes. I query SYSIBM.SYSINDEXES using the table name and schema to identify all associated indexes."
+
+Q16. What happens to catalog tables when we CREATE or ALTER a table?
+Answer:
+"DB2 automatically updates its catalog metadata when database objects are created, altered or dropped. We don't manually update the catalog."
+
+Q17. Can we directly update DB2 catalog tables?
+Answer:
+"No. We should not directly update DB2 catalog tables. DB2 manages them internally. We use supported SQL statements and utilities to maintain database objects."
+
+Q18. Where are DB2 catalog tables stored?
+Answer:
+"They are stored in the DB2 system database DSNDB06."
+
+--------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+
+
+
+
