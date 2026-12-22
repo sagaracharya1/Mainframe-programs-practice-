@@ -1,0 +1,160 @@
+1. What migrations have you done in your project?
+Interview-ready answer
+"In my LBG project, I was involved in application-level migration and deployment activities as part of development and support.
+
+My responsibilities included migrating COBOL programs, JCLs, copybooks, DB2-related changes and other dependent components from development to testing and production environments.
+
+We used Endevor for source-code management and promotion between environments.
+
+Before migration, I performed impact analysis, checked dependencies, compiled the COBOL programs, checked JCL syntax and performed unit testing.
+
+After migration, we validated the execution, checked job logs and return codes, and ensured there were no unexpected production issues."
+
+Important: Only claim that you personally performed production migration if you actually did. Otherwise, say you supported the migration and validation process.
+Types of migration you should know
+Migration type	What it means
+Application migration	Moving COBOL, JCL, copybooks and application components
+Database migration	Moving DB2 tables/data or changing database structures
+Data migration	Moving files and records from one system to another
+Platform migration	Moving applications from one mainframe environment/platform to another
+Version migration	Upgrading COBOL compiler, DB2 or other software versions
+
+
+Follow-up: Explain application migration step by step.
+Answer:
+1. Receive the migration requirement.
+2. Perform impact analysis.
+3. Identify dependent COBOL programs, copybooks, JCLs and DB2 objects.
+4. Make the required code changes.
+5. Compile and bind the programs if required.
+6. Perform unit testing.
+7. Promote components through Endevor.
+8. Validate in the testing environment.
+9. Support production deployment.
+10. Verify job execution, return codes and output files.
+
+
+Follow-up: What challenges did you face during migration?
+Answer:
+"Sometimes we faced issues related to missing copybooks, compilation errors, incorrect load modules, JCL dependencies and DB2 package or bind issues. We analysed the error messages, checked dependencies and coordinated with the respective teams to resolve them before proceeding."
+2. How did you perform file transfers in your project?
+This is an important Mainframe interview question.
+
+You should know three common file-transfer methods:
+1. FTP
+2. SFTP
+3. Connect:Direct (NDM)
+A. FTP – File Transfer Protocol
+
+FTP is used to transfer files between Mainframe and distributed systems such as Unix or Windows.
+
+Interview answer:
+"In our project, file transfers were used to exchange data between Mainframe and external systems. We used FTP based on the application requirement.
+We transferred sequential datasets from Mainframe to the target server and also received files from external systems.
+After receiving the file, we checked the file availability, record count, file format and performed validation before processing it through COBOL programs."
+FTP types
+
+- Upload: Mainframe to Unix/server.
+- Download: Unix/server to Mainframe.
+- ASCII: Used for text data conversion.
+- Binary: Used when data must be transferred without character conversion.
+FTP JCL example
+//FTPSTEP EXEC PGM=FTP,PARM='hostname'
+//INPUT   DD *
+userid password
+PUT 'USER.MAINFRAME.INPUT' remote_file.txt
+QUIT
+/*
+
+
+Explanation:
+- PGM=FTP – Executes FTP program.
+- hostname – Target server.
+- userid password – Remote server credentials.
+- PUT – Transfers Mainframe file to remote server.
+- QUIT – Closes FTP session.
+For downloading a file, use GET instead of PUT.
+
+Example:
+GET remote_file.txt 'USER.MAINFRAME.INPUT'
+
+
+Note: This is a simplified interview example. Actual FTP JCL depends on your site's FTP configuration, authentication and dataset allocation standards.
+
+B. SFTP – Secure File Transfer Protocol
+Interview answer:
+"SFTP is used for secure file transfers between Mainframe and distributed systems. Unlike normal FTP, SFTP transfers data through an encrypted SSH connection.
+We use it when files contain sensitive information, such as customer or banking-related data."
+
+Important difference:
+FTP	SFTP
+Traditional file transfer	Secure file transfer
+Not encrypted by default	Encrypted
+Uses FTP protocol	Uses SSH
+Commonly ports 20/21	Commonly port 22
+C. Connect:Direct (NDM)
+
+Important for banking and enterprise Mainframe interviews
+Interview answer:
+"Connect:Direct, previously called NDM, is used for secure and reliable file transfers between different platforms.
+It supports scheduled and automated transfers between Mainframe and distributed systems.
+We can monitor transfer status, verify successful completion and handle failed transfers through restart or recovery procedures."
+
+Example scenario:
+- External application generates a customer transaction file.
+- File is transferred to Mainframe using Connect:Direct.
+- Mainframe receives the file into a dataset.
+- COBOL program reads and validates the records.
+- JCL executes the batch processing.
+- Output file is transferred back to the external application.
+3. Explain end-to-end file transfer in your project
+This is the answer you should practise speaking in the interview.
+
+Question: How did you handle file transfers in your banking project?
+"My project involved exchanging files between Mainframe and external applications.
+First, the source application generated a file and transferred it to the Mainframe environment using the configured file-transfer mechanism, such as Connect:Direct or SFTP.
+Once the file arrived, we checked whether the file was available and verified the record count, file layout and data format.
+Then we used JCL to trigger the batch job, and the COBOL program processed the input records.
+After processing, we validated the output file, checked job completion status and return codes, and transferred the output file to the target application.
+If a transfer failed, we checked the transfer logs, dataset availability, permissions and connectivity, and coordinated with the file-transfer or infrastructure team."
+
+4. Expected follow-up technical questions
+Prepare these questions because interviewers often go deeper after asking about migration and file transfers.
+
+Q1. How do you check whether a file has arrived in Mainframe?
+Answer:
+- Check dataset availability using 3.4 in ISPF.
+- Check the dataset name and creation details.
+- Check the file-transfer logs.
+- Verify the record count and file format.
+
+Q2. What happens if the file is not received?
+Answer:
+"First, I check the transfer status and logs. Then I verify connectivity, dataset permissions, source file availability and destination dataset details. If necessary, I coordinate with the file-transfer team and request retransmission."
+
+Q3. What if a duplicate file is received?
+Answer:
+"We check the file name, business date and control information to identify duplicate files. We avoid processing the same file twice by using validation or control-table checks."
+
+Q4. How do you handle an empty file?
+Answer:
+"We check the file record count. If the file is empty, we handle it according to business requirements. We can stop the job with an appropriate message or allow processing to continue if an empty file is valid."
+
+Q5. How do you validate a transferred file?
+Answer:
+- Check file existence.
+- Check record count.
+- Validate record length and layout.
+- Check header and trailer records.
+- Verify business date.
+- Check data integrity and processing results.
+
+Q6. What is the difference between migration and file transfer?
+Migration	File transfer
+Moves application, data or platform components to another environment	Moves files between systems
+May involve code, database and infrastructure changes	Involves input/output data exchange
+Example: DEV to QA to PROD	Example: Mainframe to Unix
+
+Q7. How did you schedule file-transfer jobs?
+Answer:
+"We used batch scheduling tools such as Control-M to schedule and monitor jobs. We maintained job dependencies so that file-processing jobs started only after the required input file was received."
